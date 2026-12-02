@@ -1,0 +1,33 @@
+/* Terms of Use and Privacy Policy pages. Loads after style.css and reuses its variables. */
+.legal-hero{background:var(--ink);color:#fff;padding:72px 0 64px;position:relative;overflow:hidden}
+.legal-hero::before,.legal-hero::after{content:"";position:absolute;width:48px;height:48px;border:4px solid var(--red)}
+.legal-hero::before{top:24px;left:24px;border-right:0;border-bottom:0}
+.legal-hero::after{bottom:24px;right:24px;border-left:0;border-top:0}
+.legal-hero .wrap{max-width:860px}
+.legal-hero .eyebrow{display:block;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#ff6b6b;margin-bottom:14px}
+.legal-hero h1{font-size:clamp(44px,7vw,84px);margin-bottom:14px}
+.legal-hero p{margin:0;color:#d6d2ca;font-size:16px}
+.legal-doc{padding:56px 0 88px}
+.legal-doc .wrap{max-width:860px}
+.legal-doc h2{font-size:34px;margin:48px 0 14px;padding-top:6px;border-top:1px solid var(--line)}
+.legal-doc h2:first-child{margin-top:0;border-top:0;padding-top:0}
+.legal-doc p,.legal-doc li{font-size:16.5px}
+.legal-doc p{margin:0 0 16px}
+.legal-doc ul,.legal-doc ol{margin:0 0 18px;padding-left:24px}
+.legal-doc li{margin:0 0 6px}
+.legal-doc a{color:var(--red);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.legal-doc strong{font-weight:700}
+.legal-doc .table-wrap{overflow-x:auto;margin:6px 0 22px;border:1px solid var(--line)}
+.legal-doc table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.55}
+.legal-doc th,.legal-doc td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+.legal-doc th{background:var(--warm);font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:400}
+.legal-doc tr:last-child td{border-bottom:0}
+.legal-doc .toc{background:var(--warm);padding:18px 22px;margin:0 0 40px;font-size:15px}
+.legal-doc .toc b{display:block;font-weight:400;font-size:13px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:6px}
+.legal-doc .toc ol{margin:0;columns:2;column-gap:32px}
+.legal-doc .toc a{color:var(--ink);text-decoration:none}
+.legal-doc .toc a:hover{color:var(--red)}
+.legal-doc .see-also{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:15px;color:var(--grey)}
+.legal .links a{color:#d6d2ca}
+.legal .links a:hover{color:#fff;text-decoration:underline}
+@media (max-width:700px){.legal-doc .toc ol{columns:1}.legal-doc h2{font-size:30px}}
