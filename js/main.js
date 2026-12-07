@@ -7,12 +7,14 @@
       var open = nav.classList.toggle('open');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       document.body.style.overflow = open ? 'hidden' : '';
+      document.body.classList.toggle('menu-open', open);
     });
     nav.addEventListener('click', function (e) {
       if (e.target.tagName === 'A') {
         nav.classList.remove('open');
         btn.setAttribute('aria-expanded', 'false');
         document.body.style.overflow = '';
+        document.body.classList.remove('menu-open');
       }
     });
   }
@@ -86,6 +88,106 @@
     }, { passive: true });
 
     animated = false; update(); start();
+  }
+
+  // home: logo reveal scrubbed by scroll, then docked into the top band
+  var reveal = document.getElementById('reveal');
+  var cvs = document.querySelector('.reveal-logo');
+  var head = document.querySelector('.site-header.home');
+  if (reveal && cvs && head && cvs.getContext) {
+    var COUNT = 143, AR = 3540 / 1420;                       // frames, crop aspect
+    var WM = { l: 41 / 3540, t: 442 / 1420, w: 3458 / 3540, ar: 3458 / 556 }; // wordmark box in the last frame
+    var ctx = cvs.getContext('2d');
+    var bandImg = head.querySelector('.band-logo img');
+    var cue = reveal.querySelector('.scroll-cue');
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var frames = [], set = null, cur = -1, want = 0, ticking = false;
+    var L = {};                                              // layout numbers, set in measure()
+
+    var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+    var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var smooth = function (a, b, v) { var t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+    var nearest = function (i) {                             // closest frame that has loaded
+      for (var k = 0; k < COUNT; k++) {
+        if (i - k >= 0 && frames[i - k] && frames[i - k].ok) return i - k;
+        if (i + k < COUNT && frames[i + k] && frames[i + k].ok) return i + k;
+      }
+      return -1;
+    };
+    var draw = function () {
+      var j = nearest(want);
+      if (j < 0 || j === cur) return;
+      cur = j;
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+      ctx.drawImage(frames[j].img, 0, 0, cvs.width, cvs.height);
+    };
+    var load = function (which) {
+      if (set === which) return;
+      set = which; frames = []; cur = -1;
+      var order = [0, COUNT - 1], seen = {}, step;
+      for (step = 16; step >= 1; step = step / 2)            // coarse first, then fill in
+        for (var i = 0; i < COUNT; i += step) order.push(i);
+      order = order.filter(function (i) { if (seen[i]) return false; seen[i] = 1; return true; });
+      var next = 0, run = function () {
+        if (next >= order.length || set !== which) return;
+        var i = order[next++], im = new Image(), f = { img: im, ok: false };
+        frames[i] = f;
+        im.decoding = 'async';
+        im.onload = function () { f.ok = true; if (set === which) { cur = -1; draw(); } run(); };
+        im.onerror = run;
+        im.src = 'images/reveal/' + which + '/' + ('00' + i).slice(-3) + '.webp';
+      };
+      for (var c = 0; c < 6; c++) run();
+    };
+
+    var measure = function () {
+      var vw = document.documentElement.clientWidth, vh = window.innerHeight, small = vw < 700;
+      var cw = Math.min(vw * (small ? .92 : .86), 1500, vh * (small ? .5 : .64) * AR), ch = cw / AR;
+      L.vh = vh; L.cw = cw; L.ch = ch;
+      L.cx = (vw - cw) / 2; L.cy = (vh - ch) / 2 + (small ? 0 : vh * .02);
+      L.anim = rm.matches ? 0 : vh * (small ? 1.5 : 1.7);    // scroll distance that plays the reveal
+      L.hold = rm.matches ? 0 : vh * .3;                      // pause on the finished logo
+      L.dock = rm.matches ? 1 : vh * .6;                      // logo travels to the band
+      reveal.style.height = (vh + L.anim + L.hold) + 'px';
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = Math.round(Math.min(cw * dpr, cw * dpr > 1100 ? 1600 : 960));
+      cvs.width = w; cvs.height = Math.round(w / AR);
+      cvs.style.width = cw + 'px'; cvs.style.height = ch + 'px';
+      cvs.style.left = L.cx + 'px'; cvs.style.top = L.cy + 'px';
+      load(cw * dpr > 1100 ? 'd' : 'm');
+      cur = -1;
+    };
+
+    var update = function () {
+      ticking = false;
+      var y = window.pageYOffset || document.documentElement.scrollTop;
+      var p = L.anim ? clamp(y / L.anim) : 1;
+      var d = rm.matches ? (y > L.vh * .4 ? 1 : 0) : clamp((y - L.anim - L.hold) / L.dock);
+      want = Math.round(p * (COUNT - 1));
+      draw();
+      if (cue) cue.style.setProperty('--cue', 1 - clamp(y / (L.vh * .12)));
+
+      // where the wordmark sits now, and where it lands in the band
+      var e = ease(d), r = bandImg.getBoundingClientRect();
+      var w0 = WM.w * L.cw, l0 = L.cx + WM.l * L.cw, t0 = L.cy + WM.t * L.ch;
+      var w1 = r.width, l1 = r.left, t1 = r.top + (r.height - w1 / WM.ar) / 2;
+      var w = w0 * Math.pow(w1 / w0, e), l = l0 + (l1 - l0) * e, t = t0 + (t1 - t0) * e;
+      var s = w / w0;
+      cvs.style.transform = 'translate(' + (l - L.cx - s * WM.l * L.cw) + 'px,' + (t - L.cy - s * WM.t * L.ch) + 'px) scale(' + s + ')';
+
+      var docked = d >= 1;
+      cvs.style.visibility = docked ? 'hidden' : '';
+      head.classList.toggle('docked', docked);
+      head.style.setProperty('--band', smooth(.45, 1, d).toFixed(3));
+      head.style.setProperty('--tt', (1 - smooth(.1, .5, d)).toFixed(3));
+    };
+    var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+
+    measure(); update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', function () { measure(); update(); });
+    if (rm.addEventListener) rm.addEventListener('change', function () { measure(); update(); });
   }
 
   // portfolio filters

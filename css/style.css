@@ -180,3 +180,39 @@ body{overflow-x:hidden}
   .masonry{columns:2;column-gap:10px}
   .masonry img{margin-bottom:10px}
 }
+
+/* ---------- new logo: 3D TT in the header ---------- */
+.brand{display:block;line-height:0}
+.brand img{width:48px;height:48px;object-fit:contain}
+
+/* ---------- home: scroll-synced logo reveal + locked band ---------- */
+.site-header.home{position:fixed;padding:20px 40px;--band:0;--tt:1;--mark-h:44px}
+.site-header.home::before{content:"";position:absolute;inset:0;z-index:-1;background:#fff;box-shadow:0 1px 0 var(--line);opacity:var(--band);pointer-events:none}
+.site-header.home .brand{opacity:var(--tt);transform:scale(calc(.6 + .4*var(--tt)));transform-origin:left center}
+.site-header.home .nav a{color:var(--ink);text-shadow:none}
+.site-header.home .menu-btn{color:var(--ink)}
+.band-logo{position:absolute;left:40px;top:50%;height:var(--mark-h);transform:translateY(-50%);opacity:0;visibility:hidden}
+.band-logo img{height:100%;width:auto}
+.site-header.home.docked .band-logo{opacity:1;visibility:visible}
+.site-header.home.docked .brand{visibility:hidden}
+
+.reveal{position:relative;padding:0;height:100vh;height:100svh}
+.reveal-stage{position:sticky;top:0;height:100vh;height:100svh;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.reveal-fallback{width:min(88vw,1500px);height:auto}
+.js .reveal-fallback{display:none}
+.reveal-logo{position:fixed;left:0;top:0;z-index:55;pointer-events:none;transform-origin:0 0;will-change:transform}
+.no-js .reveal-logo{display:none}
+body.menu-open .reveal-logo{visibility:hidden}
+.scroll-cue{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--grey);opacity:var(--cue,1)}
+.scroll-cue span{padding-left:.32em}
+.scroll-cue i{display:block;width:1px;height:46px;background:linear-gradient(var(--red),var(--red)) 0 0/1px 40% no-repeat,#d9d5cf;animation:cue 2.2s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes cue{0%{background-position:0 -20px}100%{background-position:0 66px}}
+
+@media (max-width:900px){
+  .site-header.home{padding:14px 20px;--mark-h:34px}
+  .band-logo{left:20px}
+  .site-header.home .nav a{color:#fff}
+  .site-header.home .menu-btn[aria-expanded="true"]{color:#fff}
+  .scroll-cue{bottom:22px}
+}
+@media (prefers-reduced-motion:reduce){.scroll-cue i{animation:none}}

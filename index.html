@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -12,11 +12,13 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.className="js"</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
-<a class="brand" href="./" aria-label="Tesseract Studio home"><img src="images/logo/monogram.png" alt="Tesseract Studio" width="44" height="44"></a>
+<header class="site-header home">
+<a class="brand" href="./" aria-label="Tesseract Studio home"><img src="images/logo/tt-3d.png" alt="Tesseract Studio" width="48" height="48"></a>
+<a class="band-logo" href="./" aria-label="Tesseract Studio home" tabindex="-1"><img src="images/logo/wordmark-dark.svg" alt="" width="6912" height="1108"></a>
 <button class="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span><span></span></button>
 <nav class="nav" id="nav" aria-label="Main">
 <a href="./" aria-current="page">Home</a>
@@ -27,12 +29,13 @@
 </nav>
 </header>
 <main id="main">
-<div class="hero" aria-roledescription="carousel" aria-label="Featured projects">
-<div class="track"><div class="slide logo-slide"><img src="images/logo/logo-dark.png" alt="Tesseract Studio, Design | Build" width="1600" height="333"></div><div class="slide"><img src="images/home/saraljag-01.jpg" alt="Interior and exterior view of a Tesseract Studio project" loading="lazy"></div><div class="slide"><img src="images/home/saraljag-03.jpg" alt="Interior and exterior view of a Tesseract Studio project" loading="lazy"></div><div class="slide"><img src="images/home/terra-alba-01.jpg" alt="Interior and exterior view of a Tesseract Studio project" loading="lazy"></div><div class="slide"><img src="images/home/villaggio124-01.jpg" alt="Interior and exterior view of a Tesseract Studio project" loading="lazy"></div><div class="slide"><img src="images/home/dhara-01.jpg" alt="Interior and exterior view of a Tesseract Studio project" loading="lazy"></div><div class="slide"><img src="images/home/saraljag-04.jpg" alt="Interior and exterior view of a Tesseract Studio project" loading="lazy"></div></div>
-<button class="arrow prev" aria-label="Previous slide">&#8249;</button>
-<button class="arrow next" aria-label="Next slide">&#8250;</button>
-<div class="dots"><button aria-label="Show slide 1" aria-current="true"></button><button aria-label="Show slide 2" aria-current="false"></button><button aria-label="Show slide 3" aria-current="false"></button><button aria-label="Show slide 4" aria-current="false"></button><button aria-label="Show slide 5" aria-current="false"></button><button aria-label="Show slide 6" aria-current="false"></button><button aria-label="Show slide 7" aria-current="false"></button></div>
+<section class="reveal" id="reveal" aria-label="Tesseract Studio, Design | Build">
+<div class="reveal-stage">
+<img class="reveal-fallback" src="images/reveal/d/142.webp" alt="Tesseract Studio, Design | Build" width="1600" height="642">
+<p class="scroll-cue" aria-hidden="true"><span>Scroll</span><i></i></p>
 </div>
+</section>
+<canvas class="reveal-logo" aria-hidden="true"></canvas>
 <section>
 <div class="wrap intro">
 <div class="text rv">
