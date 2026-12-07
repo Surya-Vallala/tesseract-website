@@ -209,8 +209,15 @@ body.menu-open .reveal-logo{visibility:hidden}
 @keyframes cue{0%{background-position:0 -20px}100%{background-position:0 66px}}
 
 @media (max-width:900px){
-  .site-header.home{padding:14px 20px;--mark-h:34px}
+  /* slimmer top band on phones: 56px instead of 76px */
+  .site-header,.site-header.home{padding:8px 20px}
+  .site-header.home{--mark-h:26px}
   .band-logo{left:20px}
+  .brand img{width:34px;height:34px}
+  .menu-btn{width:40px;height:40px}
+  .menu-btn span{width:22px;margin:5px auto}
+  .menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
   .site-header.home .nav a{color:#fff}
   .site-header.home .menu-btn[aria-expanded="true"]{color:#fff}
   .scroll-cue{bottom:22px}

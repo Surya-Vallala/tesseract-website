@@ -141,8 +141,19 @@
       for (var c = 0; c < 6; c++) run();
     };
 
+    // Phone browsers slide the address bar away while scrolling, which changes
+    // window.innerHeight a moment later and made the logo jump. Lay out against the
+    // small viewport (bar showing) instead: it stays the same whether the bar is in or out.
+    var probe = document.createElement('div');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+    document.body.appendChild(probe);
+    var viewH = function () { return Math.round(probe.getBoundingClientRect().height) || window.innerHeight; };
+    var lastW = -1, lastH = -1;
+
     var measure = function () {
-      var vw = document.documentElement.clientWidth, vh = window.innerHeight, small = vw < 700;
+      var vw = document.documentElement.clientWidth, vh = viewH(), small = vw < 700;
+      lastW = vw; lastH = vh;
       var cw = Math.min(vw * (small ? .92 : .86), 1500, vh * (small ? .5 : .64) * AR), ch = cw / AR;
       L.vh = vh; L.cw = cw; L.ch = ch;
       L.cx = (vw - cw) / 2; L.cy = (vh - ch) / 2 + (small ? 0 : vh * .02);
@@ -186,7 +197,11 @@
 
     measure(); update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', function () { measure(); update(); });
+    window.addEventListener('resize', function () {
+      // re-lay out only for a real size change (rotation, desktop window), not the address bar
+      if (document.documentElement.clientWidth !== lastW || viewH() !== lastH) measure();
+      update();
+    });
     if (rm.addEventListener) rm.addEventListener('change', function () { measure(); update(); });
   }
 
