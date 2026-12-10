@@ -102,6 +102,31 @@
     var cue = reveal.querySelector('.scroll-cue');
     var rm = window.matchMedia('(prefers-reduced-motion: reduce)');
     var frames = [], set = null, cur = -1, want = 0, ticking = false;
+    var root = document.documentElement, loader = document.getElementById('loader');
+    var gate = root.classList.contains('loading');           // page is held on the loader until all frames are ready
+    var pageLoaded = document.readyState === 'complete', fontsReady = !document.fonts;
+    var lockTouch = function (e) { e.preventDefault(); };
+    if (gate) {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      window.scrollTo(0, 0);
+      document.addEventListener('touchmove', lockTouch, { passive: false });
+    }
+    var release = function () {
+      if (!gate) return;
+      gate = false;
+      document.removeEventListener('touchmove', lockTouch);
+      window.scrollTo(0, 0);
+      cur = -1; update();
+      root.classList.remove('loading');
+    };
+    var progress = 0, total = 1, doneN = 0;
+    var check = function () {
+      if (loader) loader.style.setProperty('--prog', Math.min(1, doneN / total).toFixed(3));
+      if (gate && doneN >= total && pageLoaded && fontsReady) release();
+    };
+    window.addEventListener('load', function () { pageLoaded = true; check(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fontsReady = true; check(); }, function () { fontsReady = true; check(); });
+    setTimeout(release, 15000);                              // never trap the visitor on a very slow connection
     var L = {};                                              // layout numbers, set in measure()
 
     var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
@@ -129,13 +154,19 @@
       for (step = 16; step >= 1; step = step / 2)            // coarse first, then fill in
         for (var i = 0; i < COUNT; i += step) order.push(i);
       order = order.filter(function (i) { if (seen[i]) return false; seen[i] = 1; return true; });
+      total = order.length; doneN = 0; check();
       var next = 0, run = function () {
         if (next >= order.length || set !== which) return;
         var i = order[next++], im = new Image(), f = { img: im, ok: false };
         frames[i] = f;
         im.decoding = 'async';
-        im.onload = function () { f.ok = true; if (set === which) { cur = -1; draw(); } run(); };
-        im.onerror = run;
+        var done = function () { if (set === which) { doneN++; check(); } run(); };
+        im.onload = function () {
+          f.ok = true;
+          var ready = function () { if (set === which) { cur = -1; draw(); } done(); };
+          if (im.decode) im.decode().then(ready, ready); else ready();   // decode now, not mid-scroll
+        };
+        im.onerror = done;
         im.src = 'images/reveal/' + which + '/' + ('00' + i).slice(-3) + '.webp';
       };
       for (var c = 0; c < 6; c++) run();

@@ -12,10 +12,11 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/style.css">
-<script>document.documentElement.className="js"</script>
+<script>document.documentElement.className="js loading";setTimeout(function(){document.documentElement.classList.remove("loading")},20000)</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="loader" id="loader" role="status" aria-label="Loading"><img src="images/logo/tt-3d.png" alt="" width="64" height="64"><i></i></div>
 <header class="site-header home">
 <a class="brand" href="./" aria-label="Tesseract Studio home"><img src="images/logo/tt-3d.png" alt="Tesseract Studio" width="48" height="48"></a>
 <a class="band-logo" href="./" aria-label="Tesseract Studio home" tabindex="-1"><img src="images/logo/wordmark-dark.svg" alt="" width="6912" height="1108"></a>

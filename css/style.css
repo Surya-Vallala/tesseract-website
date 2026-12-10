@@ -196,6 +196,14 @@ body{overflow-x:hidden}
 .site-header.home.docked .band-logo{opacity:1;visibility:visible}
 .site-header.home.docked .brand{visibility:hidden}
 
+/* loading gate: page stays on a white screen and cannot scroll until every logo frame is ready */
+.loader{display:none}
+.js .loader{position:fixed;inset:0;z-index:200;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .5s ease,visibility .5s}
+.js .loader img{width:64px;height:64px;object-fit:contain}
+.js .loader i{display:block;width:140px;height:2px;background:linear-gradient(var(--red),var(--red)) 0 0/calc(var(--prog,0)*100%) 100% no-repeat,#e4e1dc}
+.js:not(.loading) .loader{opacity:0;visibility:hidden;pointer-events:none}
+html.loading,html.loading body{overflow:hidden;height:100%;touch-action:none;overscroll-behavior:none}
+
 .reveal{position:relative;padding:0;height:100vh;height:100svh}
 .reveal-stage{position:sticky;top:0;height:100vh;height:100svh;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .reveal-fallback{width:min(88vw,1500px);height:auto}
